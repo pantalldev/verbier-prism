@@ -1,0 +1,20 @@
+[
+  {"method":"GET","path":"/pets/123"},
+  {"method":"GET","path":"/pets/123","headers":{"prefer":"code=404"}},
+  {"method":"GET","path":"/pets/123","headers":{"prefer":"example=exampleKey"}},
+  {"method":"GET","path":"/pets/123","headers":{"prefer":"dynamic=false"}},
+  {"method":"GET","path":"/pet/10"},
+  {"method":"POST","path":"/pet/"},
+  {"method":"POST","path":"/pets","headers":{"content-type":"application/json"},"body":"{\"tag\":\"Stowford\"}"},
+  {"method":"GET","path":"/pet?__server=https://stoplight.io/api"},
+  {"method":"GET","path":"/pet?__server=https://nonsense.com/api"},
+  {"method":"POST","path":"/pets"},
+  {"method":"POST","path":"/hello"},
+  {"method":"GET","path":"/pet?__server=http%3A%2F%2Finvalidserver.com"},
+  {"method":"GET","path":"/todos","headers":{"accept":"application/json"}},
+  {"method":"POST","path":"/","headers":{"user-agent":"Accept: text/plain"}},
+  {"method":"GET","path":"/status/200"},
+  {"method":"POST","path":"/invoices/123/subscribe","headers":{"content-type":"application/json"},"body":"{ \"url\": \"http://localhost:4011/notify\", \"token\": \"ssecurre\" }"},
+  {"method":"GET","path":"/pets/123","headers":{"prefer":"example=dog"}},
+  {"method":"GET","path":"/pets/123","headers":{"prefer":"dynamic=true"}}
+]

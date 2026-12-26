@@ -1,0 +1,35 @@
+name: Test
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+env:
+  OLD: stoplight/prism:4.5.0@sha256:d2b7e671674ff050f41c6edb00b46b33eb6384e534dc24245f388d38f81a702b
+  NEW: stoplight/prism:4.6.0@sha256:a9a36a8c78687baf9e9bdd34e1b5b00f9bb218fca4183e2dde9020722c649c47
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with: { repository: pantalldev/verbier, ref: cc8a754369de139b0ac81e4b5bd42b0b24113d6f, path: tools/verbier }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Add the requests to both official images
+        run: |
+          docker build -q --build-arg PRISM=$OLD -t prism:4.5.0 .
+          docker build -q --build-arg PRISM=$NEW -t prism:4.6.0 .
+          docker build -q --build-arg PRISM=$OLD --build-arg SUGGESTED=no -t prism:4.5.0-docs-only .
+      - name: Show which images have the bug
+        run: for v in 4.5.0 4.6.0; do ./confirm.sh prism:$v; done
+      # Exit code 1 means Verbier would block the release, which is a valid result here.
+      - name: Compare 4.5.0 with itself
+        run: cd tools/verbier && npm run -s images -- --live prism:4.5.0 --next prism:4.5.0 --against 4.5.0 --json "$RUNNER_TEMP/4.5.0-to-itself.json"
+      - name: Documented examples only
+        run: cd tools/verbier && { npm run -s images -- --live prism:4.5.0-docs-only --next prism:4.6.0 --against 4.5.0 --json "$RUNNER_TEMP/docs-only.json" || test -s "$RUNNER_TEMP/docs-only.json"; }
+      - name: With Claude's suggestions
+        run: cd tools/verbier && { npm run -s images -- --live prism:4.5.0 --next prism:4.6.0 --against 4.5.0 --json "$RUNNER_TEMP/with-suggestions.json" || test -s "$RUNNER_TEMP/with-suggestions.json"; }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: results, path: "${{ runner.temp }}/*.json", if-no-files-found: ignore }

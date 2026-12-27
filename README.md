@@ -2,7 +2,7 @@
 
 [Prism](https://github.com/stoplightio/prism) 4.6.0 (November 2021) started refusing requests that have a `Content-Type` header but no body ([#1939](https://github.com/stoplightio/prism/issues/1939)). This tests whether requests suggested by Claude help [Verbier](https://github.com/pantalldev/verbier) catch a bug like that.
 
-**Result: the suggestions got the release blocked, but for a deliberate change next to the bug. The reported bug itself was missed.**
+**Result: the suggestions got the release blocked, but for a deliberate change next to the bug. The reported bug itself was missed.** A [second attempt](#second-attempt) missed it too.
 
 | Requests | Replayed | Differences | Verbier's decision |
 |---|---|---|---|
@@ -13,6 +13,14 @@
 The one difference: a plain text body sent to `POST /no_auth/pets` used to get a 422 and now gets a 415. Prism's changelog lists that as an intended change. The bug has the same cause, but it needs a request with a JSON content type and no body, and none of the 60 suggestions was one.
 
 So a reviewer would have been stopped and pointed at the right part of the app, with no example of the bug. That is better than nothing and is not a catch.
+
+## Second attempt
+
+Verbier later gained a feature in which Claude reads a change and writes requests aimed at it. Here Claude read 4.6.0 and its differences from 4.5.0, and wrote 25 requests, which are in `verbier/aimed.json` unedited.
+
+**It missed the bug again.** The release was blocked with 5 differences, all of them the same deliberate change: a body in an unsupported format now gets a 415. Two requests came close, with an empty body and an unsupported format. None sent a JSON content type with no body to an address that worked before, which is what the bug needs.
+
+That is despite an advantage. The general instructions Claude gets were written after the first miss was known, and one of the things they mention is headers sent without a body.
 
 ## How it was set up
 
@@ -28,4 +36,4 @@ So a reviewer would have been stopped and pointed at the right part of the app, 
 - Claude may have seen Prism's public issues in training. If so, it didn't help here.
 - The person choosing the test knew about the bug. The instructions Claude gets are general and mention headers and body formats, among other things.
 
-[The first run](https://github.com/pantalldev/verbier-prism/actions/runs/52016581309) has the full log, and `results/` has the saved output. `PRISM-LICENSE` covers `petstore.oas3.yaml`, which comes from Prism.
+[The first run](https://github.com/pantalldev/verbier-prism/actions/runs/52016581309) and [the second attempt](https://github.com/pantalldev/verbier-prism/actions/runs/52036725157) have the full logs, and `results/` has the saved output. `PRISM-LICENSE` covers `petstore.oas3.yaml`, which comes from Prism.

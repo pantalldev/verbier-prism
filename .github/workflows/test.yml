@@ -30,6 +30,13 @@ jobs:
         run: cd tools/verbier && { npm run -s images -- --live prism:4.5.0-docs-only --next prism:4.6.0 --against 4.5.0 --json "$RUNNER_TEMP/docs-only.json" || test -s "$RUNNER_TEMP/docs-only.json"; }
       - name: With Claude's suggestions
         run: cd tools/verbier && { npm run -s images -- --live prism:4.5.0 --next prism:4.6.0 --against 4.5.0 --json "$RUNNER_TEMP/with-suggestions.json" || test -s "$RUNNER_TEMP/with-suggestions.json"; }
+      # A second attempt, made after the first result: requests Claude wrote for this change.
+      - uses: actions/checkout@v7
+        with: { repository: pantalldev/verbier, ref: 14cce10a12c179ea1b3199b38c2f107e8b28bfbd, path: tools/aimed }
+      - name: Second attempt, compare 4.5.0 with itself
+        run: cd tools/aimed && npm run -s images -- --live prism:4.5.0 --next prism:4.5.0 --aimed ../../verbier/aimed.json --against 4.5.0 --json "$RUNNER_TEMP/aimed-4.5.0-to-itself.json"
+      - name: Second attempt, with requests written for this change
+        run: cd tools/aimed && { npm run -s images -- --live prism:4.5.0 --next prism:4.6.0 --aimed ../../verbier/aimed.json --against 4.5.0 --json "$RUNNER_TEMP/aimed.json" || test -s "$RUNNER_TEMP/aimed.json"; }
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: results, path: "${{ runner.temp }}/*.json", if-no-files-found: ignore }
